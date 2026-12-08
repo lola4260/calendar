@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendrier de l'Avent ❄</title>
+  <style>
+    :root {
+      --canard: #3A8F8F;
+      --canard-fonce: #2C6B6B;
+      --texte: #355e5e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--texte);
+      background: linear-gradient(160deg, #EEF8F7 0%, #DDF1EF 60%, #F7F2EC 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+      color: var(--canard-fonce);
+      font-size: 2.2rem;
+      margin: 0 0 8px;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.8;
+    }
+
+    .grille {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .case {
+      position: relative;
+      aspect-ratio: 1;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--canard-fonce);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--couleur);
+      box-shadow: 0 4px 0 rgba(58, 143, 143, 0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .case:hover:not(.verrouillee) {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 0 rgba(58, 143, 143, 0.25);
+    }
+
+    .case .numero {
+      font-size: 1.9rem;
+      font-weight: bold;
+    }
+
+    .case .icone {
+      font-size: 1.2rem;
+      margin-top: 2px;
+    }
+
+    .case.verrouillee {
+      background: #F4F7F7;
+      color: #9DB8B8;
+      border: 2px dashed #BFD6D6;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .voile {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 107, 107, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .voile.visible {
+      display: flex;
+    }
+
+    .carte {
+      background: #fff;
+      border-radius: 24px;
+      padding: 32px 28px;
+      max-width: 420px;
+      max-height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(44, 107, 107, 0.3);
+      animation: apparition 0.4s ease;
+    }
+
+    @keyframes apparition {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .carte h2 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+      color: var(--canard-fonce);
+      margin: 0 0 12px;
+    }
+
+    .carte p {
+      line-height: 1.6;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+
+    .fermer {
+      margin-top: 22px;
+      background: var(--canard);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .fermer:hover {
+      background: var(--canard-fonce);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Calendrier de l'Avent ❄</h1>
+    <p>Une petite surprise chaque jour, rien que pour toi ♡</p>
+  </header>
+
+  <main class="grille" id="grille"></main>
+
+  <div class="voile" id="voile">
+    <div class="carte" role="dialog" aria-modal="true">
+      <h2 id="modale-titre"></h2>
+      <p id="modale-message"></p>
+      <button class="fermer" id="fermer">Fermer</button>
+    </div>
+  </div>
+
+  <script>
+    // Contenu des 24 cases : modifie "titre" et "message" pour chaque jour.
+    const CONTENUS = [
+      {
+        titre: "Un bain rien que pour toi ",
+        message: "Bon pour un bain coulé par ta femme, à utiliser quand tu veux. ♡"
+      },
+      {
+        titre: "Un moment de douceur",
+        message: "Bon pour un massage fait par ta femme. ♡"
+      },
+      {
+        titre: "Soirée appart",
+        message: "Une soirée masques et films de Noël, toutes les deux en amoureuses. ♡"
+      },
+      {
+        titre: "Soirée Unlock",
+        message: "Une soirée Unlock à partager toutes les deux !"
+      },
+      {
+        titre: "Un petit mot pour toi",
+        message: `Ma belle,
+
+Si le Père Noël me demandait ce que je veux cette année, je lui dirais que j’ai déjà tout ce qu’il me faut avec toi.
+
+Merci d'exister et d'être ma femme parfaite.
+Je t'aime,
+
+Passe une douce journée,
+Ta femme`
+      },
+      {
+        titre: "Un date au cinéma",
+        message: "Le cinéma de ton choix, le film de ton choix et même la 4DX si tu veux !"
+      },
+      {
+        titre: "Marché de Noël",
+        message: "Un repas ensemble au marché de Noël. Tu peux choisir tout ce que tu souhaites ♡"
+      },
+      {
+        titre: "Un date à la patinoire",
+        message: "Une sortie à la patinoire, toutes les deux. ♡"
+      },
+      {
+        titre: "Soirée jeux de société",
+        message: "Une soirée jeux de société à partager ensemble !"
+      },
+      {
+        titre: "Une petite mission",
+        message: "Va voir ta femme et demande-lui une photo, on verra bien ce qui se passe ♡"
+      },
+      {
+        titre: "Une gourmandise au marché de Noël",
+        message: "Un saucisson du marché de Noël si tu en as toujours envie, ou ce qui te fait plaisir là-bas à la place. ♡"
+      },
+      {
+        titre: "Une surprise t'attend",
+        message: "Va voir ta femme pour récupérer ce qui t'est dû. ♡"
+      },
+      {
+        titre: "Une autre surprise t'attend",
+        message: "Va voir ta femme pour récupérer ce qui t'est dû. ♡"
+      },
+      {
+        titre: "Une playlist pour toi",
+        message: "[Playlist à télécharger : lien ou fichier à ajouter]"
+      },
+      ...Array.from({ length: 10 }, (_, i) => ({
+        titre: `Jour ${i + 15}`,
+        message: "Une surprise t'attend"
+      }))
+    ];
+
+    const COULEURS = [
+      "#B9E4E1", "#D5EFEC", "#A7D8E8", "#CFE9F3",
+      "#F8E1C9", "#FBD7E0", "#E6DDF7", "#D8F0D6"
+    ];
+
+
+    const maintenant = new Date();
+    const jourActuel = maintenant.getMonth() === 11
+      ? Math.min(maintenant.getDate(), 24)
+      : 0;
+
+    const grille = document.getElementById("grille");
+    const voile = document.getElementById("voile");
+    const modaleTitre = document.getElementById("modale-titre");
+    const modaleMessage = document.getElementById("modale-message");
+
+    function afficher(titre, message) {
+      modaleTitre.textContent = titre;
+      modaleMessage.textContent = message;
+      voile.classList.add("visible");
+    }
+
+    function fermer() {
+      voile.classList.remove("visible");
+    }
+
+    CONTENUS.forEach((contenu, i) => {
+      const jour = i + 1;
+      const ouverte = jour <= jourActuel;
+
+      const bouton = document.createElement("button");
+      bouton.className = "case" + (ouverte ? "" : " verrouillee");
+      bouton.style.setProperty("--couleur", COULEURS[i % COULEURS.length]);
+      bouton.innerHTML = `<span class="numero">${jour}</span><span class="icone">${ouverte ? "🎁" : "🔒"}</span>`;
+
+      bouton.addEventListener("click", () => {
+        if (ouverte) {
+          afficher(contenu.titre, contenu.message);
+        } else {
+          afficher("Pas encore", `Cette case s'ouvrira le ${jour} décembre`);
+        }
+      });
+
+      grille.appendChild(bouton);
+    });
+
+    document.getElementById("fermer").addEventListener("click", fermer);
+    voile.addEventListener("click", (e) => { if (e.target === voile) fermer(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+  </script>
+</body>
+
+</html>
